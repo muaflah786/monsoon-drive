@@ -1,0 +1,13 @@
+// Plays the rules without graphics: is the road always passable, and does scoring behave?
+import { newGame, step, autopilot, score, KINDS, LANES } from '../src/rules.js';
+let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'PASS' : 'FAIL', n, v ? '' : x); };
+const D = [], blocked = []; let ticks = 0, overlaps = 0;
+for (let s = 1; s <= 60; s++) { const g = newGame(s); for (let i = 0; i < 60 * 240 && !g.over; i++) { step(g, autopilot(g), 1 / 60); g.events.length = 0; if (i % 10) continue; ticks++;
+  for (const c of g.cars) { const d = c.s - g.dist; if (d < 30 || d > 120) continue; if (LANES.every((_, l) => g.cars.some(o => o.lane === l && Math.abs(o.s - c.s) < 7))) blocked.push(s); for (const o of g.cars) if (o.id > c.id && Math.abs(o.x - c.x) < 1.2 && Math.abs(o.s - c.s) < KINDS[o.kind].l + KINDS[c.kind].l - .3) overlaps++; } } D.push(Math.round(g.dist)); }
+D.sort((a, b) => a - b); console.log('bot distance: worst', D[0], 'median', D[30], 'best', D.at(-1), '| blocked', blocked.length, '/', ticks, '| overlaps', overlaps);
+ok('a careful driver gets far', D[30] > 3000, D[30]); ok('road is practically never blocked', blocked.length / ticks < .01, blocked.length); ok('vehicles never drive through each other', overlaps / ticks < .01, overlaps);
+{ const g = newGame(5); for (let i = 0; i < 60 * 200 && !g.over; i++) step(g, { steer: 0, boost: true }, 1 / 60); ok('reckless driving ends the game', g.over && g.lives === 0, g.dist); const s = score(g); step(g, {}, 1); ok('score freezes at the end', score(g) === s); }
+{ const g = newGame(9); g.nextCar = 1e9; g.nextItem = g.nextNut = 1e9; g.boost = 1; let fast = 0; for (let i = 0; i < 600; i++) { step(g, { steer: 0, boost: true }, 1 / 60); fast = Math.max(fast, g.speed); } ok('boost is faster and runs out', fast > 45 && g.boost === 0 && !g.boosting, fast); for (let i = 0; i < 200; i++) step(g, { steer: 1 }, 1 / 60); ok('stays on the road', g.x <= 6.11); }
+{ const g = newGame(3); g.nextCar = g.nextItem = g.nextNut = 1e9; g.x = -1.7; g.cars.push({ id: 1, kind: 'bus', lane: 2, to: 2, x: 1.1, s: g.dist + 40, v: 8, base: 8, push: 0, blink: 0, passed: false }); for (let i = 0; i < 400; i++) step(g, {}, 1 / 60); ok('close pass scores once', g.misses === 1 && g.combo <= 1 && g.lives === 3, g.misses); }
+{ const g = newGame(3); g.nextCar = g.nextItem = g.nextNut = 1e9; g.shield = true; g.cars.push({ id: 1, kind: 'lorry', lane: 2, to: 2, x: 1.7, s: g.dist + 40, v: 5, base: 5, push: 0, blink: 0, passed: false }); for (let i = 0; i < 150; i++) step(g, {}, 1 / 60); ok('coconut takes one hit', !g.shield && g.lives >= 2, g.lives); }
+process.exit(bad ? 1 : 0);

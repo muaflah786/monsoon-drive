@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.wasm binary
+*.task binary
+public/vendor/** linguist-vendored -text

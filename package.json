@@ -1,0 +1,17 @@
+{
+  "name": "monsoon-drive",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A 3D drive through Kerala in your browser. Steer by tilting your head, with your hands, or with the keyboard.",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2022 --outfile=public/game.js --external:./vendor/*",
+    "start": "node server.cjs",
+    "test": "node test/rules.mjs && node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,93 @@
+/* Look: Kerala's green highway signboards, set in the road-sign face that Windows ships as Bahnschrift. */
+:root { --green:#0a4d35; --lit:#0f6a49; --white:#f6f8f2; --soft:#c6dccf; --plate:#f7c52b; --red:#ff5a44; --shade:#0b1512 }
+* { box-sizing:border-box; margin:0 }
+[hidden] { display:none!important }
+html,body { height:100%; overflow:hidden; background:#26332f; color:var(--white); font:17px/1.45 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif; user-select:none; -webkit-user-select:none }
+[lang=ml] { font-family:"Nirmala UI","Noto Sans Malayalam","Malayalam MN",sans-serif }
+#view { position:fixed; inset:0; width:100%; height:100%; touch-action:none; display:block }
+#video { position:fixed; width:1px; height:1px; opacity:0; pointer-events:none }
+button,select { font:inherit; color:inherit; cursor:pointer }
+button { background:none; border:0; text-align:left }
+button:disabled { opacity:.6; cursor:default }
+:focus { outline:none }
+:focus-visible { outline:3px solid var(--plate); outline-offset:2px }
+
+/* one signboard: painted steel with the white line set in from the edge */
+.sign { background:var(--green); border-radius:16px; box-shadow:inset 0 0 0 5px var(--green),inset 0 0 0 8px var(--white),0 18px 50px #0007 }
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:26px; padding:4vh clamp(18px,6vw,96px); overflow:auto }
+h1 { font-size:clamp(46px,7vw,98px); line-height:.95; font-weight:700; letter-spacing:-.025em; text-shadow:0 2px 28px #0009 }
+header p { font-size:clamp(20px,2.2vw,30px); margin-top:8px; text-shadow:0 1px 12px #000b }
+h2 { font-size:34px; line-height:1.15; font-weight:600; margin-bottom:8px }
+.board { display:grid; width:min(430px,100%); padding:16px }
+.panel .board { padding:0; width:100%; margin-top:10px }
+.board button { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:11px 16px; border-radius:8px }
+.board b { font-size:26px; font-weight:600; white-space:nowrap }
+.board span { color:var(--soft); font-size:17px }
+.board button:focus { background:var(--white); color:var(--green); outline:0 }
+.board button:focus span { color:var(--green) }
+#steer .board button { display:block } #steer .board span { display:block; font-size:16px }
+.panel { width:min(540px,100%); padding:32px 34px }
+.panel p { color:var(--soft) }
+.go { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px }
+.go button,.back { border:2px solid var(--white); border-radius:8px; padding:8px 18px; margin-top:18px }
+.go button { margin-top:0 }
+.go button:hover,.back:hover { background:var(--lit) }
+.go .main { background:var(--white); color:var(--green); font-weight:600 } .go .main:hover { background:#fff }
+#msg { min-height:1.5em; margin-top:10px; color:var(--plate) }
+.fine { font-size:15px }
+#menu,#steer,#garage,#records,#settings,#help { background:linear-gradient(90deg,#0b1512a0,#0b151230 46%,#0b151200 64%) }
+#pause,#over { align-items:center; background:#0b151288 }
+
+.rows label { display:grid; grid-template-columns:1fr 190px; align-items:center; gap:16px; padding:8px 0 }
+select { background:var(--lit); border:0; border-radius:6px; padding:7px 10px; width:100% } select option { background:var(--green) }
+input[type=range] { width:100%; accent-color:var(--white); height:24px }
+#paints { display:grid; grid-template-columns:repeat(4,64px); gap:14px; margin:20px 0 12px }
+#paints button { height:64px; border-radius:50%; border:3px solid #ffffff55 } #paints [aria-checked=true] { border-color:var(--white); box-shadow:0 0 0 4px var(--green),0 0 0 7px var(--white) }
+#garage { pointer-events:none } #garage .panel { pointer-events:auto; width:400px; max-width:100% }
+#paintname { color:var(--white)!important; font-size:20px }
+table { width:100%; border-collapse:collapse; margin:10px 0; font-variant-numeric:tabular-nums }
+td,th { padding:6px 0; text-align:left; font-weight:400 } td:last-child,th:last-child { text-align:right } th { color:var(--soft) }
+#records td:first-child { font-size:24px }
+dl { margin-top:14px } dl div { display:grid; grid-template-columns:6.2em 1fr; padding:5px 0 } dt { font-weight:600 } dd { color:var(--soft) }
+#final { font-size:clamp(64px,11vw,108px); line-height:1.05; font-weight:700; color:var(--white)!important; font-variant-numeric:tabular-nums }
+
+/* driving */
+#hud { position:fixed; inset:0; pointer-events:none; text-shadow:0 1px 3px #000a,0 0 16px #0007 }
+.tl { position:absolute; left:max(28px,env(safe-area-inset-left)); top:max(20px,env(safe-area-inset-top)) }
+.tr { position:absolute; right:max(28px,env(safe-area-inset-right)); top:max(22px,env(safe-area-inset-top)); display:flex; gap:20px; align-items:center }
+#score { display:block; font-size:clamp(38px,5vw,60px); line-height:1; font-weight:600; font-variant-numeric:tabular-nums }
+#combo { color:var(--plate); font-size:22px }
+#lives { display:flex; gap:8px } #lives svg { width:40px; fill:var(--white); filter:drop-shadow(0 1px 3px #000a) } #lives .lost { opacity:.28 } #lives.shield svg:not(.lost) { fill:#8ff0a8 }
+#pausebtn { pointer-events:auto; background:#0b151299; border-radius:8px; padding:7px 14px }
+#zone { position:absolute; top:74px; left:50%; padding:14px 34px; text-align:center; transform:translate(-50%,-240px); text-shadow:none; white-space:nowrap }
+#zone b { display:block; font-size:24px; font-weight:600; line-height:1.3 } #zone span { font-size:22px }
+#zone.show { animation:gantry 3.6s cubic-bezier(.2,.9,.3,1) }
+@keyframes gantry { 12%,84% { transform:translate(-50%,0) } }
+#note { position:absolute; top:34%; left:0; right:0; text-align:center; font-size:26px; font-weight:600; opacity:0; transition:opacity .2s } #note.on { opacity:1 }
+#dash { position:absolute; right:max(26px,env(safe-area-inset-right)); bottom:20px; width:210px; height:210px; text-align:center }
+#dash::before { content:""; position:absolute; inset:2px; border-radius:50%; background:radial-gradient(#0b1512c0 55%,#0b151270 72%,#0b151200) }
+#dash svg { position:absolute; inset:0 } #dash path { fill:none; stroke-width:9 }
+.track { stroke:#ffffff30 } .red { stroke:var(--red); stroke-dasharray:14 100; stroke-dashoffset:-86; opacity:.75 } #rev { stroke:var(--white); stroke-dasharray:0 100 }
+#ticks line { stroke:#ffffffb0; stroke-width:2 }
+#speed { position:absolute; left:0; right:0; top:60px; font-size:62px; line-height:1; font-weight:600; font-variant-numeric:tabular-nums }
+.unit { position:absolute; left:0; right:0; top:120px; font-size:15px }
+#gear { position:absolute; left:50%; top:32px; margin-left:-14px; width:28px; font-size:20px; color:var(--plate) }
+#boostbox { position:absolute; left:52px; right:52px; bottom:38px; height:9px; border-radius:5px; background:#ffffff30; overflow:hidden } #boost { position:absolute; inset:0; background:var(--plate); transform-origin:left } #boostbox.on #boost { background:#fff }
+.boostword { position:absolute; left:0; right:0; bottom:12px; font-size:15px }
+#big { position:fixed; inset:0; display:grid; place-items:center; font-size:24vh; font-weight:700; pointer-events:none; text-shadow:0 4px 40px #000a } #big.pop { animation:pop .45s } @keyframes pop { from { transform:scale(1.35); opacity:0 } }
+#cam { position:fixed; left:28px; bottom:24px; width:190px; border-radius:10px; box-shadow:0 0 0 3px var(--white) } [data-mode=steer] #cam { left:auto; right:28px; width:300px }
+
+#boot { position:fixed; inset:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; background:#26332f; transition:opacity .6s; text-align:center }
+#boot.off { opacity:0; pointer-events:none } #boot.seen { background:#0b151266 }
+#boot .sign { padding:34px 60px } #boot b { display:block; font-size:clamp(38px,6vw,78px); line-height:1.05; letter-spacing:-.02em } #boot i { font-style:normal; font-size:clamp(20px,2.6vw,32px) } #ready { font-size:22px }
+
+@media (max-width:700px) {
+  .screen { justify-content:flex-end; gap:16px; padding:16px } #menu,#steer,#garage,#records,#settings,#help { background:linear-gradient(#0b151240,#0b151200 40%) } #menu { justify-content:space-between; padding-top:40px }
+  .panel { padding:24px 22px } h2 { font-size:27px } .board { width:100% } .board button { padding:9px 12px } .board b { font-size:22px } .rows label { grid-template-columns:1fr 150px } #paints { grid-template-columns:repeat(4,52px) } #paints button { height:52px }
+  #dash { width:150px; height:150px; right:12px; bottom:12px } #speed { font-size:42px; top:46px } .unit { top:86px; font-size:13px } #gear { top:22px; font-size:16px } #boostbox { left:38px; right:38px; bottom:27px; height:7px } .boostword { bottom:7px; font-size:12px }
+  #cam,[data-mode=steer] #cam { width:112px; left:14px; bottom:14px } [data-mode=steer] #cam { bottom:auto; top:14px } #lives svg { width:28px } .tl { left:16px } .tr { right:14px; gap:12px } #boot .sign { padding:26px 34px } #zone { top:96px }
+}
+@media (max-height:560px) {
+  .screen { justify-content:flex-start; gap:10px; padding-block:12px } #menu { flex-direction:row; align-items:flex-start } h1 { font-size:44px } .board { padding:12px } .board button { padding:4px 12px } .board b { font-size:20px } .board span { font-size:14px } .panel { padding:20px 24px } #final { font-size:56px } #zone { top:14px }
+}
+@media (prefers-reduced-motion:reduce) { #big.pop { animation:none } #boot { transition:none } @keyframes gantry { 0%,90% { transform:translate(-50%,0) } } }

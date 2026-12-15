@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a4d35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'">
+<title>Monsoon Drive</title>
+<meta name="description" content="A 3D drive through Kerala in your browser. Steer by tilting your head, with your hands, or with the keyboard.">
+<meta property="og:title" content="Monsoon Drive">
+<meta property="og:description" content="A 3D drive through Kerala in your browser. Steer by tilting your head.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://muaflah786.github.io/monsoon-drive/">
+<meta property="og:image" content="https://muaflah786.github.io/monsoon-drive/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="boot">
+<canvas id="view" aria-label="The road ahead"></canvas>
+<video id="video" playsinline muted></video>
+
+<div id="hud" hidden>
+  <div class="tl"><output id="score">0</output><span id="combo"></span></div>
+  <div class="tr"><span id="lives" role="img"><svg viewBox="0 0 40 18"><path d="M2 13V9l7-2 5-5h11l7 5 6 2v4h-4a4 4 0 0 0-8 0H15a4 4 0 0 0-8 0z"/><circle cx="11" cy="14" r="3"/><circle cx="30" cy="14" r="3"/></svg><svg viewBox="0 0 40 18"><path d="M2 13V9l7-2 5-5h11l7 5 6 2v4h-4a4 4 0 0 0-8 0H15a4 4 0 0 0-8 0z"/><circle cx="11" cy="14" r="3"/><circle cx="30" cy="14" r="3"/></svg><svg viewBox="0 0 40 18"><path d="M2 13V9l7-2 5-5h11l7 5 6 2v4h-4a4 4 0 0 0-8 0H15a4 4 0 0 0-8 0z"/><circle cx="11" cy="14" r="3"/><circle cx="30" cy="14" r="3"/></svg></span><button id="pausebtn">Pause</button></div>
+  <div id="zone" class="sign"><b lang="ml"></b><span></span></div>
+  <p id="note" role="status"></p>
+  <div id="dash">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><path class="track" pathLength="100" d="M43.4 156.6A80 80 0 1 1 156.6 156.6"/><path class="red" pathLength="100" d="M43.4 156.6A80 80 0 1 1 156.6 156.6"/><path id="rev" pathLength="100" d="M43.4 156.6A80 80 0 1 1 156.6 156.6"/><g id="ticks"></g></svg>
+    <b id="speed">0</b><span class="unit">km/h</span><span id="gear">1</span>
+    <div id="boostbox"><i id="boost"></i></div><span class="boostword">Boost</span>
+  </div>
+</div>
+<p id="big" aria-live="assertive"></p>
+<canvas id="cam" width="256" height="192" hidden aria-label="Your camera, showing how you are steering"></canvas>
+
+<section id="menu" class="screen" hidden>
+  <header><h1>Monsoon Drive</h1><p lang="ml">മൺസൂൺ ഡ്രൈവ്</p></header>
+  <nav class="sign board">
+    <button id="drive"><b>Drive</b><span lang="ml">ഓടിക്കുക</span></button>
+    <button data-go="garage"><b>Garage</b><span lang="ml">ഗാരേജ്</span></button>
+    <button data-go="records"><b>Records</b><span id="best"></span></button>
+    <button data-go="settings"><b>Settings</b><span lang="ml">ക്രമീകരണങ്ങൾ</span></button>
+    <button data-go="help"><b>How to play</b><span lang="ml">കളിക്കുന്ന വിധം</span></button>
+  </nav>
+</section>
+
+<section id="steer" class="screen" hidden>
+  <div class="sign panel"><h2>How do you want to steer?</h2>
+    <div class="board">
+      <button id="useHead"><b>My head</b><span>Tilt to steer, open your mouth to boost. Uses your camera.</span></button>
+      <button id="useHands"><b>My hands</b><span>Hold up two fists like a wheel. Uses your camera.</span></button>
+      <button id="useKeys"><b>Keyboard, touch or controller</b><span>Arrow keys, your thumbs or a gamepad.</span></button>
+    </div>
+    <p id="msg" role="status"></p><p class="fine">Your camera picture never leaves this device.</p>
+    <button class="back" data-go="menu">Back</button></div>
+</section>
+
+<section id="garage" class="screen" hidden>
+  <div class="sign panel"><h2>Garage</h2><p>Drag the car to look round it.</p>
+    <div id="paints" role="radiogroup" aria-label="Paint colour"></div><p id="paintname"></p>
+    <button class="back" data-go="menu">Back</button></div>
+</section>
+
+<section id="records" class="screen" hidden>
+  <div class="sign panel"><h2>Records</h2><table id="table"></table><p id="totals"></p><button class="back" data-go="menu">Back</button></div>
+</section>
+
+<section id="settings" class="screen" hidden>
+  <div class="sign panel"><h2>Settings</h2>
+    <div class="rows">
+      <label>Time of day<select id="s-time"><option value="day">Golden hour</option><option value="night">Rainy night</option></select></label>
+      <label>Camera<select id="s-view"></select></label>
+      <label>Graphics<select id="s-quality"><option value="auto">Automatic</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">Sharpest</option></select></label>
+      <label>Film effects<select id="s-film"><option value="on">On</option><option value="off">Off</option></select></label>
+      <label>Music<input id="s-music" type="range" min="0" max="100" step="5"></label>
+      <label>Engine and effects<input id="s-fx" type="range" min="0" max="100" step="5"></label>
+      <label>Steering strength<input id="s-steer" type="range" min="50" max="170" step="10"></label>
+    </div>
+    <div class="go"><button id="full">Full screen</button><button id="settingsback" class="back">Back</button></div></div>
+</section>
+
+<section id="help" class="screen" hidden>
+  <div class="sign panel"><h2>How to play</h2>
+    <p>Drive as far as you can. Passing close to traffic scores more, and three crashes end the run.</p>
+    <dl>
+      <div><dt>Chai</dt><dd>Fills your boost. Boosting doubles your distance points.</dd></div>
+      <div><dt>Coconut</dt><dd>Protects you from one crash.</dd></div>
+      <div><dt>Head</dt><dd>Tilt or turn to steer. Open your mouth to boost, raise your eyebrows to brake.</dd></div>
+      <div><dt>Hands</dt><dd>Tilt two fists like a wheel. Open both palms to boost.</dd></div>
+      <div><dt>Keyboard</dt><dd>Left and right steer, up boosts, down brakes. C camera, T time of day, M sound, P pause, F full screen.</dd></div>
+      <div><dt>Touch</dt><dd>Hold the left or right side. Two fingers boost.</dd></div>
+      <div><dt>Controller</dt><dd>Left stick steers, right trigger boosts, left trigger brakes.</dd></div>
+    </dl>
+    <button class="back" data-go="menu">Back</button></div>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <div class="sign panel"><h2>Paused</h2><p id="why"></p>
+    <div class="board"><button id="resume"><b>Carry on</b></button><button id="restart"><b>Start again</b></button><button data-go="settings"><b>Settings</b></button><button id="quit"><b>Leave the drive</b></button></div></div>
+</section>
+
+<section id="over" class="screen" hidden>
+  <div class="sign panel"><h2 id="verdict"></h2><p id="final">0</p><table id="stats"></table>
+    <div class="go"><button id="again" class="main">Drive again</button><button id="picture">Save picture</button><button id="share">Copy challenge link</button><button id="menubtn">Menu</button></div></div>
+</section>
+
+<section id="nogl" class="screen" hidden><div class="sign panel"><h2>This browser can’t show 3D</h2><p>Try the latest Chrome or Edge, and check that hardware acceleration is on.</p></div></section>
+
+<button id="boot"><span class="sign"><b>Monsoon Drive</b><i lang="ml">മൺസൂൺ ഡ്രൈവ്</i></span><span id="ready" role="status">Loading the road</span></button>
+<script type="module" src="game.js"></script>
+</body>
+</html>
